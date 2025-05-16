@@ -1,5 +1,5 @@
 /* Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2022-2024, Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.​
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -28,7 +28,9 @@
 #include "rmnet_qmi.h"
 #include "rmnet_trace.h"
 #include "qmi_rmnet.h"
-#include "rmnet_mem.h"
+#if !defined(__arch_um__)
+	#include "rmnet_mem.h"
+#endif /* !defined(__arch_um__) */
 
 #define RMNET_FRAG_DESCRIPTOR_POOL_SIZE 64
 #define RMNET_DL_IND_HDR_SIZE (sizeof(struct rmnet_map_dl_ind_hdr) + \
@@ -497,7 +499,9 @@ rmnet_frag_process_pb_ind(struct rmnet_frag_descriptor *frag_desc,
 	 */
 	if (is_dl_mark_v2) {
 		rmnet_map_pb_ind_notify(port, pbhdr);
+#if !defined(__arch_um__)
 		rmnet_mem_pb_ind();
+#endif /* !defined(__arch_um__) */
 	}
 }
 

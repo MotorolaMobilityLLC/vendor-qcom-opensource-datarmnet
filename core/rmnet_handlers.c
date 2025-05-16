@@ -1,5 +1,5 @@
 /* Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2022-2023, 2025 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.​
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -21,7 +21,6 @@
 #include <linux/ipv6.h>
 #include <linux/inet.h>
 #include <net/sock.h>
-#include <linux/ipa.h>
 #include <linux/tracepoint.h>
 #include "rmnet_private.h"
 #include "rmnet_config.h"
@@ -31,10 +30,14 @@
 #include "rmnet_descriptor.h"
 #include "rmnet_ll.h"
 #include "rmnet_module.h"
-#include "rmnet_mem.h"
 
 #include "rmnet_qmi.h"
 #include "qmi_rmnet.h"
+
+#if !defined(__arch_um__)
+	#include <linux/ipa.h>
+	#include "rmnet_mem.h"
+#endif /* !defined(__arch_um__) */
 
 #define RMNET_IP_VERSION_4 0x40
 #define RMNET_IP_VERSION_6 0x60
@@ -499,6 +502,8 @@ drop:
 int rmnet_ipa_notify_cb(struct notifier_block *nb,
 			unsigned long event, void *data)
 {
+#if !defined(__arch_um__)
 	rmnet_mem_cb(event, data);
+#endif /* !defined(__arch_um__) */
 	return 0;
 }

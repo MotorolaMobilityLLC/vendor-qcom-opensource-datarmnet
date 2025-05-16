@@ -1,6 +1,5 @@
 /* Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.​
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -29,7 +28,11 @@
 #include "rmnet_genl.h"
 #include "rmnet_qmi.h"
 #include "qmi_rmnet.h"
-#include <linux/ipa.h>
+
+#if !defined(__arch_um__)
+	#include <linux/ipa.h>
+#endif /* !defined(__arch_um__) */
+
 #define CONFIG_QTI_QMI_RMNET 1
 #define CONFIG_QTI_QMI_DFC  1
 #define CONFIG_QTI_QMI_POWER_COLLAPSE 1
@@ -141,10 +144,13 @@ static int rmnet_register_real_device(struct net_device *real_dev)
 
 	rmnet_map_tx_aggregate_init(port);
 	rmnet_map_cmd_init(port);
+
+#if !defined(__arch_um__)
 	if (ipa_register_notifier(&rmnet_ipa_notify_cb) < 0) {
 		rc = -ENOMEM;
 		goto err;
 	}
+#endif /* !defined(__arch_um__) */
 
 	for (entry = 0; entry < RMNET_MAX_LOGICAL_EP; entry++)
 		INIT_HLIST_HEAD(&port->muxed_ep[entry]);
@@ -194,10 +200,21 @@ static void rmnet_unregister_bridge(struct net_device *dev,
 	}
 }
 
+#if (KERNEL_VERSION(6, 15, 0) > LINUX_VERSION_CODE)
 static int rmnet_newlink(struct net *src_net, struct net_device *dev,
 			 struct nlattr *tb[], struct nlattr *data[],
 			 struct netlink_ext_ack *extack)
+#else
+static int rmnet_newlink(struct net_device *dev,
+			 struct rtnl_newlink_params *params,
+			 struct netlink_ext_ack *extack)
+#endif
 {
+#if (KERNEL_VERSION(6, 15, 0) <= LINUX_VERSION_CODE)
+	struct net *link_net = rtnl_newlink_link_net(params);
+	struct nlattr **data = params->data;
+	struct nlattr **tb = params->tb;
+#endif
 	struct net_device *real_dev;
 	int mode = RMNET_EPMODE_VND;
 	struct rmnet_endpoint *ep;
@@ -206,7 +223,11 @@ static int rmnet_newlink(struct net *src_net, struct net_device *dev,
 	int err = 0;
 	u16 mux_id;
 
+#if (KERNEL_VERSION(6, 15, 0) > LINUX_VERSION_CODE)
 	real_dev = __dev_get_by_index(src_net, nla_get_u32(tb[IFLA_LINK]));
+#else
+	real_dev = __dev_get_by_index(link_net, nla_get_u32(tb[IFLA_LINK]));
+#endif
 	if (!real_dev || !dev)
 		return -ENODEV;
 
@@ -889,7 +910,10 @@ static void __exit rmnet_exit(void)
 	rtnl_link_unregister(&rmnet_link_ops);
 	rmnet_ll_exit();
 	rmnet_core_genl_deinit();
+#if !defined(__arch_um__)
 	ipa_unregister_notifier(&rmnet_ipa_notify_cb);
+#endif /* !defined(__arch_um__) */
+
 	qmi_reset_pm_notifier_state(0);
 
 	module_put(THIS_MODULE);

@@ -1,5 +1,5 @@
 /* Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2021-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.​
  *
  * This program is free software; you can redistribute it and/or modify
  * it under the terms of the GNU General Public License version 2 and
@@ -23,7 +23,9 @@
 #include "rmnet_private.h"
 #include "rmnet_handlers.h"
 #include "rmnet_ll.h"
-#include "rmnet_mem.h"
+#if !defined(__arch_um__)
+	#include "rmnet_mem.h"
+#endif /* !defined(__arch_um__) */
 
 #define RMNET_MAP_PKT_COPY_THRESHOLD 64
 #define RMNET_MAP_DEAGGR_SPACING  64
@@ -1363,7 +1365,11 @@ static void rmnet_free_agg_pages(struct rmnet_aggregation_state *state)
 
 	list_for_each_entry_safe(agg_page, idx, &state->agg_list, list) {
 		list_del(&agg_page->list);
+#if !defined(__arch_um__)
 		rmnet_mem_put_page_entry(agg_page->page);
+#else
+		put_page(agg_page->page);
+#endif /* !defined(__arch_um__) */
 		kfree(agg_page);
 	}
 
@@ -1375,8 +1381,10 @@ static struct page *rmnet_get_agg_pages(struct rmnet_aggregation_state *state)
 	struct rmnet_agg_page *agg_page;
 	struct page *page = NULL;
 	int i = 0;
+#if !defined(__arch_um__)
 	int rc;
 	int pageorder = 2;
+#endif /* !defined(__arch_um__) */
 
 	if (!(state->params.agg_features & RMNET_PAGE_RECYCLE))
 		goto alloc;
@@ -1401,8 +1409,12 @@ static struct page *rmnet_get_agg_pages(struct rmnet_aggregation_state *state)
 
 alloc:
 	if (!page) {
+#if !defined(__arch_um__)
 		page = rmnet_mem_get_pages_entry(GFP_ATOMIC, state->agg_size_order, &rc,
 						 &pageorder, RMNET_CORE_ID);
+#else
+		page =  __dev_alloc_pages(GFP_ATOMIC, state->agg_size_order);
+#endif /* !defined(__arch_um__) */
 
 		state->stats->ul_agg_alloc++;
 	}
@@ -1415,15 +1427,21 @@ __rmnet_alloc_agg_pages(struct rmnet_aggregation_state *state)
 {
 	struct rmnet_agg_page *agg_page;
 	struct page *page;
+#if !defined(__arch_um__)
 	int rc;
 	int pageorder = 2;
+#endif /* !defined(__arch_um__) */
 
 	agg_page = kzalloc(sizeof(*agg_page), GFP_ATOMIC);
 	if (!agg_page)
 		return NULL;
 
+#if !defined(__arch_um__)
 	page = rmnet_mem_get_pages_entry(GFP_ATOMIC, state->agg_size_order, &rc,
 					 &pageorder, RMNET_CORE_ID);
+#else
+	page = __dev_alloc_pages(GFP_ATOMIC, state->agg_size_order);
+#endif /* !defined(__arch_um__) */
 
 	if (!page) {
 		kfree(agg_page);
@@ -1619,9 +1637,14 @@ void rmnet_map_tx_aggregate_init(struct rmnet_port *port)
 
 		spin_lock_init(&state->agg_lock);
 		INIT_LIST_HEAD(&state->agg_list);
+#if (KERNEL_VERSION(6, 15, 0) > LINUX_VERSION_CODE)
 		hrtimer_init(&state->hrtimer, CLOCK_MONOTONIC,
 			     HRTIMER_MODE_REL);
 		state->hrtimer.function = rmnet_map_flush_tx_packet_queue;
+#else
+		hrtimer_setup(&state->hrtimer, rmnet_map_flush_tx_packet_queue, CLOCK_MONOTONIC,
+			      HRTIMER_MODE_REL);
+#endif
 		INIT_WORK(&state->agg_wq, rmnet_map_flush_tx_packet_work);
 		state->stats = &port->stats.agg;
 
