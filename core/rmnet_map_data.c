@@ -1395,7 +1395,7 @@ static struct page *rmnet_get_agg_pages(struct rmnet_aggregation_state *state)
 	int i = 0;
 #if !defined(__arch_um__)
 	int rc;
-	int pageorder = 2;
+	int pageorder = get_order(4096 * (1 << 2));
 #endif /* !defined(__arch_um__) */
 
 	if (!(state->params.agg_features & RMNET_PAGE_RECYCLE))
@@ -1422,10 +1422,12 @@ static struct page *rmnet_get_agg_pages(struct rmnet_aggregation_state *state)
 alloc:
 	if (!page) {
 #if !defined(__arch_um__)
-		page = rmnet_mem_get_pages_entry(GFP_ATOMIC, state->agg_size_order, &rc,
-						 &pageorder, RMNET_CORE_ID);
+		page = rmnet_mem_get_pages_entry(GFP_ATOMIC,
+						 get_order(4096 * (1 << state->agg_size_order)),
+						 &rc, &pageorder, RMNET_CORE_ID);
 #else
-		page =  __dev_alloc_pages(GFP_ATOMIC, state->agg_size_order);
+		page =  __dev_alloc_pages(GFP_ATOMIC,
+					  get_order(4096 * (1 << state->agg_size_order)));
 #endif /* !defined(__arch_um__) */
 
 		state->stats->ul_agg_alloc++;
@@ -1441,7 +1443,7 @@ __rmnet_alloc_agg_pages(struct rmnet_aggregation_state *state)
 	struct page *page;
 #if !defined(__arch_um__)
 	int rc;
-	int pageorder = 2;
+	int pageorder = get_order(4096 * (1 << 2));
 #endif /* !defined(__arch_um__) */
 
 	agg_page = kzalloc(sizeof(*agg_page), GFP_ATOMIC);
@@ -1449,10 +1451,12 @@ __rmnet_alloc_agg_pages(struct rmnet_aggregation_state *state)
 		return NULL;
 
 #if !defined(__arch_um__)
-	page = rmnet_mem_get_pages_entry(GFP_ATOMIC, state->agg_size_order, &rc,
-					 &pageorder, RMNET_CORE_ID);
+	page = rmnet_mem_get_pages_entry(GFP_ATOMIC,
+					 get_order(4096 * (1 << state->agg_size_order)),
+					 &rc, &pageorder, RMNET_CORE_ID);
 #else
-	page = __dev_alloc_pages(GFP_ATOMIC, state->agg_size_order);
+	page = __dev_alloc_pages(GFP_ATOMIC,
+				 get_order(4096 * (1 << state->agg_size_order)));
 #endif /* !defined(__arch_um__) */
 
 	if (!page) {
