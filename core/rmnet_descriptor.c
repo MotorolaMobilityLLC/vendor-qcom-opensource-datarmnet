@@ -1610,9 +1610,9 @@ rmnet_frag_data_check_coal_header(struct rmnet_frag_descriptor *frag_desc,
 {
 	struct rmnet_map_v5_coal_header *coal_hdr, __coal_hdr;
 	struct rmnet_priv *priv = netdev_priv(frag_desc->dev);
+	u8 veid, nlos = 0, pkts = 0;
 	u64 mask = 0;
 	int i;
-	u8 veid, pkts = 0;
 
 	coal_hdr = rmnet_frag_header_ptr(frag_desc,
 					 sizeof(struct rmnet_map_header),
@@ -1637,6 +1637,9 @@ rmnet_frag_data_check_coal_header(struct rmnet_frag_descriptor *frag_desc,
 
 		mask |= ((u64)err) << (8 * i);
 
+		if (pkt)
+			nlos++;
+
 		/* Track total packets in frame */
 		pkts += pkt;
 		if (pkts > RMNET_MAP_V5_MAX_PACKETS) {
@@ -1656,6 +1659,35 @@ rmnet_frag_data_check_coal_header(struct rmnet_frag_descriptor *frag_desc,
 		priv->stats.coal.coal_veid[veid]++;
 
 	*nlo_err_mask = mask;
+	/* In reality, this is probably overkill; it is very likely that the
+	 * coalescing header is never split over a page boundary, so "coal_hdr"
+	 * is likely a pointer to the data, not the backing buffer.
+	 *
+	 * I don't want to trust that even slightly.
+	 */
+	if (unlikely(coal_hdr == &__coal_hdr)) {
+		u8 *nlo_ptr, __nlo_ptr;
+
+		nlo_ptr = rmnet_frag_header_ptr(frag_desc,
+						sizeof(struct rmnet_map_header) + 1,
+						1,
+						&__nlo_ptr);
+		if (unlikely(!nlo_ptr))
+			/* Keeping analysis tools happy with this check, as the
+			 * only reason we should get NULL here for a single
+			 * byte access is if the offset into the packet is too
+			 * far. It can't be, otherwise the FIRST call would
+			 * have failed ;)
+			 */
+			return -EINVAL;
+
+		/* C bitmasks, everyone's favorite... */
+		nlos <<= 4;
+		nlos |= (*nlo_ptr) & 0x80;
+		*nlo_ptr = nlos;
+	} else {
+		coal_hdr->num_nlos = nlos;
+	}
 
 	return 0;
 }

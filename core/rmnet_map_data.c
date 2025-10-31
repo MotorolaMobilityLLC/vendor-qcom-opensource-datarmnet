@@ -1173,7 +1173,7 @@ static int rmnet_map_data_check_coal_header(struct sk_buff *skb,
 	struct rmnet_priv *priv = netdev_priv(skb->dev);
 	u64 mask = 0;
 	int i;
-	u8 veid, pkts = 0;
+	u8 veid, nlos = 0, pkts = 0;
 
 	coal_hdr = ((struct rmnet_map_v5_coal_header *)
 		    (data + sizeof(struct rmnet_map_header)));
@@ -1194,6 +1194,9 @@ static int rmnet_map_data_check_coal_header(struct sk_buff *skb,
 
 		mask |= ((u64)err) << (8 * i);
 
+		if (pkt)
+			nlos++;
+
 		/* Track total packets in frame */
 		pkts += pkt;
 		if (pkts > RMNET_MAP_V5_MAX_PACKETS) {
@@ -1213,6 +1216,7 @@ static int rmnet_map_data_check_coal_header(struct sk_buff *skb,
 		priv->stats.coal.coal_veid[veid]++;
 
 	*nlo_err_mask = mask;
+	coal_hdr->num_nlos = nlos;
 
 	return 0;
 }
