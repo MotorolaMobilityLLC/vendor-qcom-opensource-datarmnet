@@ -13,6 +13,9 @@ define_modules("vienna", "perf")
 define_modules("lahaina", "consolidate")
 define_modules("lahaina", "perf")
 
+define_modules("art", "consolidate")
+define_modules("art", "perf")
+
 package(
     default_visibility = [
         "//visibility:public",
