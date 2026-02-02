@@ -1,14 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.​
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 2 and
- * only version 2 as published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * RMNET Packet Descriptor Framework
  *
@@ -1997,7 +1989,7 @@ recycle:
 	rmnet_recycle_frag_descriptor(frag_desc, port);
 }
 
-void rmnet_descriptor_classify_chain_count(u64 chain_count,
+static void rmnet_descriptor_classify_chain_count(u64 chain_count,
 					   struct rmnet_port *port)
 {
 	u64 index;
@@ -2012,7 +2004,7 @@ void rmnet_descriptor_classify_chain_count(u64 chain_count,
 	port->stats.dl_chain_stat[index] += chain_count;
 }
 
-void rmnet_descriptor_classify_frag_count(u64 frag_count,
+static void rmnet_descriptor_classify_frag_count(u64 frag_count,
 					  struct rmnet_port *port)
 {
 	u64 index;

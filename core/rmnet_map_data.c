@@ -1,14 +1,6 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* Copyright (c) 2013-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.​
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 2 and
- * only version 2 as published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * RMNET Data MAP protocol
  *
@@ -459,7 +451,7 @@ int rmnet_map_checksum_downlink_packet(struct sk_buff *skb, u16 len)
 }
 EXPORT_SYMBOL(rmnet_map_checksum_downlink_packet);
 
-void rmnet_map_v4_checksum_uplink_packet(struct sk_buff *skb,
+static void rmnet_map_v4_checksum_uplink_packet(struct sk_buff *skb,
 					 struct net_device *orig_dev)
 {
 	struct rmnet_priv *priv = netdev_priv(orig_dev);
@@ -536,7 +528,7 @@ static void rmnet_map_v5_check_priority(struct sk_buff *skb,
 
 }
 
-void rmnet_map_v5_checksum_uplink_packet(struct sk_buff *skb,
+static void rmnet_map_v5_checksum_uplink_packet(struct sk_buff *skb,
 					 struct rmnet_port *port,
 					 struct net_device *orig_dev,
 					 bool low_latency)
@@ -1328,7 +1320,7 @@ static void rmnet_map_flush_tx_packet_work(struct work_struct *work)
 	spin_unlock_bh(&state->agg_lock);
 }
 
-enum hrtimer_restart rmnet_map_flush_tx_packet_queue(struct hrtimer *t)
+static enum hrtimer_restart rmnet_map_flush_tx_packet_queue(struct hrtimer *t)
 {
 	struct rmnet_aggregation_state *state;
 
