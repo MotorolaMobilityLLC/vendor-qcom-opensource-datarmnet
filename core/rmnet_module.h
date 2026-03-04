@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-/* Copyright (c) 2022-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+/* Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #ifndef __RMNET_MODULE_H__
@@ -33,6 +33,7 @@ enum {
 	RMNET_MODULE_HOOK_PERF_SEG_STAT,
 	RMNET_MODULE_HOOK_PERF_NON_COAL_STAT,
 	RMNET_MODULE_HOOK_PERF_ECN_INGRESS,
+	RMNET_MODULE_HOOK_SHS_NGENL_RX_PKT_PARSE,
 	__RMNET_MODULE_NUM_HOOKS,
 };
 

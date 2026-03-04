@@ -1625,12 +1625,15 @@ rmnet_frag_data_check_coal_header(struct rmnet_frag_descriptor *frag_desc,
 		 * up the skb. Rebuild the full csum error field
 		 */
 		u8 err = coal_hdr->nl_pairs[i].csum_error_bitmap;
+		u16 len = ntohs(coal_hdr->nl_pairs[i].pkt_len);
 		u8 pkt = coal_hdr->nl_pairs[i].num_packets;
 
 		mask |= ((u64)err) << (8 * i);
 
-		if (pkt)
+		if (pkt) {
 			nlos++;
+			rmnet_module_hook_shs_ngenl_rx_pkt_parse(len, pkt);
+		}
 
 		/* Track total packets in frame */
 		pkts += pkt;
@@ -1859,6 +1862,7 @@ int rmnet_frag_process_next_hdr_packet(struct rmnet_frag_descriptor *frag_desc,
 		break;
 	case RMNET_MAP_HEADER_TYPE_CSUM_OFFLOAD:
 		rmnet_module_hook_perf_non_coal_stat(priv->mux_id, len);
+		rmnet_module_hook_shs_ngenl_rx_pkt_parse(len, 1);
 
 		if (unlikely(!(frag_desc->dev->features & NETIF_F_RXCSUM))) {
 			priv->stats.csum_sw++;

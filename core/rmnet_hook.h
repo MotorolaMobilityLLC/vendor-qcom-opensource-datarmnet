@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
-/* Copyright (c) 2022-2025 Qualcomm Innovation Center, Inc. All rights reserved.
+/* Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 
 #if !defined(__RMNET_HOOKS__) || defined(__RMNET_HOOK_MULTIREAD__)
@@ -46,6 +46,13 @@ RMNET_MODULE_HOOK(shs_switch,
 				   struct rmnet_shs_clnt_s *cfg),
 	RMNET_MODULE_HOOK_ARGS(skb, cfg),
 	RMNET_MODULE_HOOK_RETURN_TYPE(int)
+);
+
+RMNET_MODULE_HOOK(shs_ngenl_rx_pkt_parse,
+	RMNET_MODULE_HOOK_NUM(SHS_NGENL_RX_PKT_PARSE),
+	RMNET_MODULE_HOOK_PROTOCOL(u16 len, u8 count),
+	RMNET_MODULE_HOOK_ARGS(len, count),
+	RMNET_MODULE_HOOK_RETURN_TYPE(void)
 );
 
 RMNET_MODULE_HOOK(perf_tether_ingress,
