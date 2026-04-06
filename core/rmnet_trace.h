@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /* Copyright (c) 2018-2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 #include <linux/version.h>
 #undef TRACE_SYSTEM
@@ -24,11 +24,13 @@
 
 #include <linux/skbuff.h>
 #include <linux/tracepoint.h>
+#include <linux/tcp.h>
+#include <linux/udp.h>
 
 /*****************************************************************************/
 /* Trace events for rmnet module */
 /*****************************************************************************/
-TRACE_EVENT(rmnet_xmit_skb,
+DECLARE_EVENT_CLASS(rmnet_xmit_skb_template,
 
 	TP_PROTO(struct sk_buff *skb),
 
@@ -37,6 +39,7 @@ TRACE_EVENT(rmnet_xmit_skb,
 	TP_STRUCT__entry(
 		__string(dev_name, skb->dev->name)
 		__field(unsigned int, len)
+		__field(void *, skb_addr)
 	),
 
 	TP_fast_assign(
@@ -46,9 +49,20 @@ TRACE_EVENT(rmnet_xmit_skb,
 		__assign_str(dev_name);
 #endif
 		__entry->len = skb->len;
+		__entry->skb_addr = skb;
 	),
 
-	TP_printk("dev_name=%s len=%u", __get_str(dev_name), __entry->len)
+	TP_printk("skb=%pK dev_name=%s len=%u", __entry->skb_addr, __get_str(dev_name), __entry->len)
+);
+
+DEFINE_EVENT(rmnet_xmit_skb_template, rmnet_xmit_skb,
+	TP_PROTO(struct sk_buff *skb),
+	TP_ARGS(skb)
+);
+
+DEFINE_EVENT(rmnet_xmit_skb_template, rmnet_xmit_prio_skb,
+	TP_PROTO(struct sk_buff *skb),
+	TP_ARGS(skb)
 );
 
 DECLARE_EVENT_CLASS

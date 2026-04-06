@@ -1,16 +1,9 @@
+// SPDX-License-Identifier: GPL-2.0-only
 /* Copyright (c) 2020-2021 The Linux Foundation. All rights reserved.
- * Copyright (c) 2021,2024 Qualcomm Innovation Center, Inc. All rights reserved.
- *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the GNU General Public License version 2 and
- * only version 2 as published by the Free Software Foundation.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
- * GNU General Public License for more details.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  *
  * RmNet Low Latency channel handlers
+ *
  */
 
 #include <linux/netdevice.h>
@@ -19,6 +12,7 @@
 #include <linux/version.h>
 #include "rmnet_ll.h"
 #include "rmnet_ll_core.h"
+#include "rmnet_trace.h"
 
 #define RMNET_LL_MAX_RECYCLE_ITER 16
 
@@ -146,6 +140,8 @@ out:
 int rmnet_ll_send_skb(struct sk_buff *skb)
 {
 	int rc;
+
+	trace_rmnet_xmit_prio_skb(skb);
 
 	spin_lock_bh(&rmnet_ll_tx_lock);
 	rc = rmnet_ll_client.tx(skb);
