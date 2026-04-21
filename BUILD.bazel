@@ -1,22 +1,29 @@
-load(":define_modules.bzl", "define_modules")
+load("@rules_devicetree//devicetree:devicetree_library.bzl", "devicetree_library")
 load("//build/kernel/kleaf:kernel.bzl", "ddk_headers")
+load(":define_modules.bzl", "define_modules")
 
 define_modules("sun", "consolidate")
+
 define_modules("sun", "perf")
 
 define_modules("canoe", "consolidate")
+
 define_modules("canoe", "perf")
 
 define_modules("vienna", "consolidate")
+
 define_modules("vienna", "perf")
 
 define_modules("lahaina", "consolidate")
+
 define_modules("lahaina", "perf")
 
 define_modules("art", "consolidate")
+
 define_modules("art", "perf")
 
 define_modules("art16k", "consolidate")
+
 define_modules("art16k", "perf")
 
 package(
@@ -30,5 +37,11 @@ ddk_headers(
     hdrs = glob([
         "core/*.h",
     ]),
+    includes = ["core"],
+)
+
+devicetree_library(
+    name = "datarmnet_dt_headers",
+    hdrs = [":rmnet_core_headers"],
     includes = ["core"],
 )
