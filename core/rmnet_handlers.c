@@ -34,10 +34,10 @@
 #include "rmnet_qmi.h"
 #include "qmi_rmnet.h"
 
-#if !defined(__arch_um__)
+#if !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST)
 	#include <linux/ipa.h>
 	#include "rmnet_mem.h"
-#endif /* !defined(__arch_um__) */
+#endif /* !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST) */
 
 #define RMNET_IP_VERSION_4 0x40
 #define RMNET_IP_VERSION_6 0x60
@@ -502,8 +502,8 @@ drop:
 int rmnet_ipa_notify_cb(struct notifier_block *nb,
 			unsigned long event, void *data)
 {
-#if !defined(__arch_um__)
+#if !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST)
 	rmnet_mem_cb(event, data);
-#endif /* !defined(__arch_um__) */
+#endif /* !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST) */
 	return 0;
 }

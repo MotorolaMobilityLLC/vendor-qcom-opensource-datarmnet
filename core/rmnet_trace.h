@@ -10,7 +10,7 @@
 #ifndef RMNET_TRACE_INCLUDE_PATH
 #if defined(CONFIG_RMNET_LA_PLATFORM)
 #define RMNET_TRACE_INCLUDE_PATH ../../../../vendor/qcom/opensource/datarmnet/core
-#elif defined(__arch_um__)
+#elif defined(__arch_um__) || defined(CONFIG_KVM_GUEST)
 #define RMNET_TRACE_INCLUDE_PATH ../../datarmnet/core
 #else
 #define RMNET_TRACE_INCLUDE_PATH ../../../../../../../datarmnet/core

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-2.0-only */
 /* Copyright (c) 2018,2021, The Linux Foundation. All rights reserved.
- * Copyright (c) 2022-2023 Qualcomm Innovation Center, Inc. All rights reserved.
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
  */
 #include <linux/version.h>
 #undef TRACE_SYSTEM
@@ -14,7 +14,7 @@
 #else
 #define RMNET_TRACE_INCLUDE_PATH ../../../../vendor/qcom/opensource/datarmnet/core
 #endif /* CONFIG_ARCH_KHAJE */
-#elif defined(__arch_um__)
+#elif defined(__arch_um__) || defined(CONFIG_KVM_GUEST)
 #define RMNET_TRACE_INCLUDE_PATH ../../datarmnet/core
 #else
 #define RMNET_TRACE_INCLUDE_PATH ../../../../../../../datarmnet/core

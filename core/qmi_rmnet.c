@@ -28,10 +28,10 @@
 #include <linux/ipv6.h>
 #include <linux/suspend.h>
 #include <linux/notifier.h>
-#if !defined(__arch_um__)
+#if !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST)
 	#include <linux/ipa.h>
 	#include "rmnet_mem.h"
-#endif /* !defined(__arch_um__) */
+#endif /* !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST) */
 
 #define NLMSG_FLOW_ACTIVATE 1
 #define NLMSG_FLOW_DEACTIVATE 2
@@ -1213,9 +1213,9 @@ void qmi_rmnet_ps_on_notify(void *port)
 {
 	struct qmi_rmnet_ps_ind *tmp;
 
-#if !defined(__arch_um__)
+#if !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST)
 	rmnet_mem_cb(POWER_SAVE_NOTIF, NULL);
-#endif /* !defined(__arch_um__) */
+#endif /* !defined(__arch_um__) && !defined(CONFIG_KVM_GUEST) */
 	list_for_each_entry_rcu(tmp, &ps_list, list)
 		tmp->ps_on_handler(port);
 }
