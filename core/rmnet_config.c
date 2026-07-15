@@ -456,10 +456,11 @@ static int rmnet_changelink(struct net_device *dev, struct nlattr *tb[],
 	u32 data_format;
 	int rc = 0;
 
-	real_dev = __dev_get_by_index(dev_net(dev),
-				      nla_get_u32(tb[IFLA_LINK]));
+	if (!dev)
+		return -ENODEV;
 
-	if (!real_dev || !dev || !rmnet_is_real_dev_registered(real_dev))
+	real_dev = priv->real_dev;
+	if (!rmnet_is_real_dev_registered(real_dev))
 		return -ENODEV;
 
 	port = rmnet_get_port_rtnl(real_dev);
